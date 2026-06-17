@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monthly Report</title>
+  <style>
+    :root {
+      --bg-0: #07111f;
+      --bg-1: #0b1830;
+      --bg-2: #102447;
+      --card: rgba(15, 23, 42, 0.72);
+      --card-2: rgba(17, 31, 58, 0.88);
+      --line: rgba(148, 163, 184, 0.18);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.72);
+      --soft: rgba(226, 232, 240, 0.55);
+      --blue: #4f8cff;
+      --blue-2: #79b7ff;
+      --cyan: #6ad1ff;
+      --accent: #9bd0ff;
+      --point-a: #3b82f6;
+      --point-b: #22c55e;
+      --point-c: #f2c14e;
+      --point-d: #ef4444;
+      --shadow: 0 24px 80px rgba(2, 6, 23, 0.6);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(79, 140, 255, 0.22), transparent 26%),
+        radial-gradient(circle at 84% 18%, rgba(106, 209, 255, 0.16), transparent 22%),
+        radial-gradient(circle at 70% 86%, rgba(31, 78, 121, 0.24), transparent 25%),
+        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 44%, var(--bg-0) 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(circle at center, black 58%, transparent 100%);
+      opacity: 0.34;
+    }
+
+    .shell {
+      width: min(1440px, calc(100vw - 40px));
+      margin: 20px auto;
+      padding: 18px;
+      border-radius: 34px;
+      background:
+        linear-gradient(180deg, rgba(5, 12, 24, 0.88), rgba(7, 16, 32, 0.94));
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(148, 163, 184, 0.10);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 6px 6px 18px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      line-height: 1.06;
+      margin: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 720px;
+    }
+
+    .close-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: rgba(248, 250, 252, 0.84);
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.10), rgba(15, 23, 42, 0.3));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      cursor: default;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(18, 28, 52, 0.94), rgba(11, 18, 35, 0.88));
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: var(--radius-xl);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+      backdrop-filter: blur(18px);
+    }
+
+    .chart-card {
+      padding: 22px;
+      min-height: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .prompt {
+      color: #eaf2ff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .section-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(248, 250, 252, 0.86);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .section-head::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(59,130,246,0.95), rgba(34,197,94,0.8));
+      box-shadow: 0 0 12px rgba(59,130,246,0.35);
+    }
+
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.18), transparent);
+      margin: 0 0 2px;
+    }
+
+    .load-state {
+      color: rgba(226, 232, 240, 0.62);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: -4px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      border: 1px solid rgba(191, 219, 254, 0.16);
+      background: rgba(15, 23, 42, 0.36);
+      color: rgba(248, 250, 252, 0.88);
+      border-radius: 999px;
+      min-height: 30px;
+      padding: 0 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .org-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.10);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .axis-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.10);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .control {
+      display: grid;
+      gap: 8px;
+    }
+
+    .label {
+      color: rgba(226, 232, 240, 0.72);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    select, input {
+      width: 100%;
+      min-height: 52px;
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #0f1e38, #0a1529);
+      color: #ffffff;
+      padding: 0 16px;
+      font-size: 14px;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    select option {
+      background: #0f1e38;
+      color: #ffffff;
+    }
+
+    select:disabled, input:disabled {
+      color: rgba(226, 232, 240, 0.52);
+      background: linear-gradient(180deg, #0c172c, #09111f);
+      cursor: not-allowed;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(191, 219, 254, 0.72);
+      pointer-events: none;
+      font-size: 13px;
+    }
+
+    .metric-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metric-left {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .execute-btn {
+      border: 1px solid rgba(191, 219, 254, 0.18);
+      background: linear-gradient(180deg, #2f6bff, #1f4fd6);
+      color: #ffffff;
+      border-radius: 14px;
+      min-height: 38px;
+      padding: 0 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(31, 79, 214, 0.28);
+    }
+
+    .execute-btn:active {
+      transform: translateY(1px);
+    }
+
+    .chip {
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.42);
+      color: rgba(248, 250, 252, 0.88);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip b {
+      color: #dbeafe;
+      font-weight: 700;
+    }
+
+    .chart-wrap {
+      flex: 1;
+      min-height: 590px;
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(79, 140, 255, 0.10), transparent 18%),
+        linear-gradient(180deg, rgba(9, 14, 28, 0.94), rgba(12, 20, 40, 0.82));
+      overflow: hidden;
+      position: relative;
+      padding: 18px 18px 14px;
+    }
+
+    .chart-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .chart-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: rgba(226, 232, 240, 0.78);
+      font-size: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top3-btn {
+      border: 1px solid rgba(191, 219, 254, 0.18);
+      background: rgba(15, 23, 42, 0.52);
+      color: rgba(226, 232, 240, 0.72);
+      border-radius: 999px;
+      min-height: 30px;
+      padding: 0 12px 0 10px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .top3-btn.active {
+      background: rgba(242, 193, 78, 0.16);
+      border-color: rgba(242, 193, 78, 0.62);
+      color: #f8fafc;
+    }
+
+    .top3-btn .crown {
+      font-size: 13px;
+      line-height: 1;
+      transform: translateY(-1px);
+      color: rgba(226, 232, 240, 0.56);
+    }
+
+    .top3-btn.active .crown {
+      color: #f2c14e;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--blue-2);
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.55);
+    }
+
+    .dot.good { background: var(--point-a); }
+    .dot.mid { background: var(--point-b); }
+    .dot.obs { background: var(--point-c); }
+    .dot.low { background: var(--point-d); }
+
+    .plot {
+      position: relative;
+      width: 100%;
+      height: calc(100% - 48px);
+      border-radius: 20px;
+      background:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 72px 72px;
+      border: 1px solid rgba(148, 163, 184, 0.10);
+      overflow: hidden;
+    }
+
+    .axes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .axis-line {
+      position: absolute;
+      background: linear-gradient(90deg, transparent, rgba(191, 219, 254, 0.8), transparent);
+      box-shadow: 0 0 24px rgba(79, 140, 255, 0.32);
+    }
+
+    .axis-line.x {
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+    }
+
+    .axis-line.y {
+      top: 7%;
+      bottom: 7%;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, rgba(191, 219, 254, 0.8), transparent);
+    }
+
+    .origin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #eaf4ff;
+      box-shadow: 0 0 0 5px rgba(79, 140, 255, 0.16), 0 0 18px rgba(79, 140, 255, 0.85);
+    }
+
+    .origin::after {
+      content: "본부평균";
+      position: absolute;
+      left: 20px;
+      top: -6px;
+      font-size: 12px;
+      color: rgba(248, 250, 252, 0.84);
+      white-space: nowrap;
+    }
+
+    .axis-label {
+      position: absolute;
+      color: rgba(226, 232, 240, 0.72);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .axis-label.x {
+      right: 20px;
+      bottom: 16px;
+    }
+
+    .axis-label.y {
+      left: 16px;
+      top: 18px;
+      writing-mode: horizontal-tb;
+      text-orientation: initial;
+      letter-spacing: 0.02em;
+      transform: none;
+    }
+
+    .point {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      box-sizing: border-box;
+      border-radius: 50%;
+      border: 0;
+      box-shadow: none;
+      transform: translate(-50%, -50%);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .point:hover {
+      transform: translate(-50%, -50%) scale(1.12);
+      z-index: 2;
+      box-shadow: none;
+    }
+
+    .point.good {
+      background: var(--point-a);
+    }
+    .point.mid {
+      background: var(--point-b);
+    }
+    .point.obs {
+      background: var(--point-c);
+    }
+    .point.low {
+      background: var(--point-d);
+    }
+
+    .top3-label {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 180px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 1;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(191, 219, 254, 0.14);
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.24);
+      transform: translate(-50%, -135%);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 4;
+    }
+
+    .top3-label b {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.22);
+      color: #dbeafe;
+      font-size: 11px;
+      flex: 0 0 auto;
+    }
+    .tooltip {
+      position: absolute;
+      min-width: 162px;
+      max-width: 220px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.66);
+      border: 1px solid rgba(148, 163, 184, 0.10);
+      color: #f8fafc;
+      font-size: 12px;
+      line-height: 1.6;
+      box-shadow: 0 14px 30px rgba(2, 6, 23, 0.28);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 3;
+    }
+
+    .tooltip strong {
+      display: block;
+      color: #dbeafe;
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    .tooltip.good {
+      background: rgba(15, 23, 42, 0.68);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+
+    .tooltip.good strong {
+      color: var(--point-a);
+    }
+
+    .tooltip.mid {
+      background: rgba(15, 23, 42, 0.68);
+      border-color: rgba(34, 197, 94, 0.28);
+    }
+
+    .tooltip.mid strong {
+      color: var(--point-b);
+    }
+
+    .tooltip.obs {
+      background: rgba(15, 23, 42, 0.68);
+      border-color: rgba(242, 193, 78, 0.30);
+    }
+
+    .tooltip.obs strong {
+      color: var(--point-c);
+    }
+
+    .tooltip.low {
+      background: rgba(15, 23, 42, 0.68);
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .tooltip.low strong {
+      color: #f8fafc;
+    }
+
+    .plot-note {
+      width: 100%;
+      margin-top: 0;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.74);
+      color: rgba(226, 232, 240, 0.84);
+      font-size: 11px;
+      line-height: 1.4;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .plot-note strong {
+      color: #f8fafc;
+      font-size: 11px;
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+
+    .note-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .note-item {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      white-space: nowrap;
+    }
+
+    .note-item b {
+      color: #f8fafc;
+      margin-right: 4px;
+      font-size: 11px;
+    }
+
+    @media (max-width: 1180px) {
+      .control-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .chart-card { min-height: 700px; }
+    }
+
+    @media (max-width: 860px) {
+      .shell { width: min(100vw - 14px, 100%); margin: 7px auto; padding: 12px; border-radius: 24px; }
+      .topbar { padding: 4px 4px 14px; }
+      .control-grid { grid-template-columns: 1fr; }
+      .org-grid { grid-template-columns: 1fr; }
+      .axis-grid { grid-template-columns: 1fr; }
+      .chart-card { padding: 16px; }
+      .chart-wrap { min-height: 560px; }
+      .stats { grid-template-columns: 1fr; }
+      .prompt { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <h1 class="title">Monthly Report</h1>
+        </div>
+      </div>
+      <button class="close-btn" aria-label="close">×</button>
+    </header>
+
+    <section class="content">
+      <article class="card chart-card">
+        <div class="controls">
+          <div class="prompt">조회 희망 항목을 선택해주세요</div>
+          <div class="load-state" id="loadState">
+            dummy_scatter_data2.xlsx를 불러오는 중입니다.
+            <button class="ghost-btn" type="button" id="pickFileBtn" style="display:none;">파일 선택</button>
+            <input type="file" id="fileInput" accept=".xlsx" hidden />
+          </div>
+          <div class="section-head">조직 구조</div>
+          <div class="control-grid org-grid">
+            <div class="control">
+              <div class="label">본부</div>
+              <div class="select-wrap">
+                <select id="hqSelect" disabled>
+                  <option selected>FC영업본부</option>
+                </select>
+              </div>
+            </div>
+            <div class="control">
+              <div class="label">사업부</div>
+              <div class="select-wrap">
+                <select id="bizSelect">
+                  <option selected>(선택)</option>
+                  <option>수도권1</option>
+                  <option>수도권2</option>
+                  <option>동부</option>
+                  <option>서부</option>
+                </select>
+              </div>
+            </div>
+            <div class="control">
+              <div class="label">지역단</div>
+              <div class="select-wrap">
+                <select id="regionSelect" disabled>
+                  <option selected>(선택)</option>
+                </select>
+              </div>
+            </div>
+            <div class="control">
+              <div class="label">지점</div>
+              <div class="select-wrap">
+                <select id="branchSelect" disabled>
+                  <option selected>(선택)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="section-divider"></div>
+          <div class="section-head">축 선택</div>
+          <div class="control-grid axis-grid">
+            <div class="control">
+              <div class="label">X축(가로축)</div>
+              <div class="select-wrap">
+                <select id="xAxis">
+                  <option selected>(선택)</option>
+                  <option>보장성달성률</option>
+                  <option>점당도입</option>
+                  <option>정착률</option>
+                  <option>인당생산성</option>
+                  <option>조회참석률</option>
+                  <option>동의서확보</option>
+                  <option>유지율</option>
+                </select>
+              </div>
+            </div>
+            <div class="control">
+              <div class="label">Y축(세로축)</div>
+              <div class="select-wrap">
+                <select id="yAxis">
+                  <option selected>(선택)</option>
+                  <option>보장성달성률</option>
+                  <option>점당도입</option>
+                  <option>정착률</option>
+                  <option>인당생산성</option>
+                  <option>조회참석률</option>
+                  <option>동의서확보</option>
+                  <option>유지율</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-left">
+              <div class="chip"><b>기준</b> 본부평균값을 원점으로 사용</div>
+              <div class="chip"><b>구분</b> 상위 30% / 하위 30%</div>
+              <div class="chip"><b>그래프</b> 4사분면 산포도</div>
+            </div>
+            <button class="execute-btn" type="button" id="executeBtn">실행</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-meta">
+            <h2 class="chart-title">조직/FC 분포</h2>
+            <div class="chart-meta-right">
+              <button class="top3-btn" type="button" id="top3Btn" aria-pressed="false"><span class="crown">👑</span><span>Top3</span></button>
+              <div class="legend">
+                <span><i class="dot good"></i> 우수</span>
+                <span><i class="dot mid"></i> 보통</span>
+                <span><i class="dot obs"></i> 관찰</span>
+                <span><i class="dot low"></i> 부진</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="plot" id="plot">
+            <div class="axes">
+              <div class="axis-line x"></div>
+              <div class="axis-line y"></div>
+              <div class="origin"></div>
+              <div class="axis-label x" id="xAxisLabel">X축(가로축)</div>
+              <div class="axis-label y" id="yAxisLabel">Y축(세로축)</div>
+            </div>
+            <div class="points-layer" style="position:absolute; inset:0;" id="pointsLayer">
+              <div class="tooltip" id="tooltip"></div>
+            </div>
+          </div>
+        </div>
+        <div class="plot-note">
+          <strong>구분 의미</strong>
+          <div class="note-grid">
+            <div class="note-item"><b>우수</b> 본부평균 대비 X, Y가 모두 높은 조직입니다.</div>
+            <div class="note-item"><b>보통</b> 본부평균 대비 한 축만 높거나 중간 수준인 조직입니다.</div>
+            <div class="note-item"><b>부진</b> 본부평균 대비 X, Y가 모두 낮아 추가 관리가 필요한 조직입니다.</div>
+            <div class="note-item"><b>관찰</b> 평균 주변에 위치해 추세 확인이 필요한 조직입니다.</div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="./data/dummy_scatter_data2.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script>
+    const hqSelect = document.getElementById('hqSelect');
+    const bizSelect = document.getElementById('bizSelect');
+    const regionSelect = document.getElementById('regionSelect');
+    const branchSelect = document.getElementById('branchSelect');
+    const xAxis = document.getElementById('xAxis');
+    const yAxis = document.getElementById('yAxis');
+    const plot = document.getElementById('plot');
+    const pointsLayer = document.getElementById('pointsLayer');
+    const tooltip = document.getElementById('tooltip');
+    const loadState = document.getElementById('loadState');
+    const pickFileBtn = document.getElementById('pickFileBtn');
+    const fileInput = document.getElementById('fileInput');
+    const executeBtn = document.getElementById('executeBtn');
+    const top3Btn = document.getElementById('top3Btn');
+    const xAxisLabel = document.getElementById('xAxisLabel');
+    const yAxisLabel = document.getElementById('yAxisLabel');
+
+    const BUSINESS_ORDER = ['전체', '수도권1', '수도권2', '동부', '서부'];
+    const BUSINESS_OPTIONS = BUSINESS_ORDER.map((value) => ({ value, label: value }));
+    const SHEETS = {
+      region: '지역단',
+      branch: '지점',
+      fc: 'FC',
+    };
+    const LEVEL_LABEL = {
+      region: '지역단명',
+      branch: '지점명',
+      fc: 'FC명',
+    };
+    const REQUIRED_COLUMNS = {
+      region: ['사업부명', '지역단고유코드', '지역단명', '보장성달성률', '점당도입', '정착률', '인당생산성'],
+      branch: ['사업부명', '지역단고유코드', '지역단명', '지점고유코드', '지점명', '보장성달성률', '점당도입', '정착률', '인당생산성'],
+      fc: ['사업부명', '지역단고유코드', '지역단명', '지점고유코드', '지점명', 'FC고유코드', 'FC명', '보장성달성률', '점당도입', '정착률', '인당생산성'],
+    };
+
+    const state = {
+      loaded: false,
+      executed: false,
+      activeSelection: null,
+      top3Enabled: false,
+      rows: { region: [], branch: [], fc: [] },
+    };
+
+    const EMBEDDED_SAMPLE = window.__DUMMY_SCATTER_DATA__ || null;
+
+    function clean(value) {
+      return String(value ?? '').trim();
+    }
+
+    function toNumber(value) {
+      if (value === null || value === undefined || value === '') return null;
+      const parsed = Number(String(value).replace(/,/g, ''));
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function selectedValue(selectEl) {
+      return selectEl.value && selectEl.value !== '(선택)' ? selectEl.value : '';
+    }
+
+    function selectedLabel(selectEl) {
+      return selectEl.selectedOptions && selectEl.selectedOptions[0]
+        ? selectEl.selectedOptions[0].textContent.trim()
+        : '';
+    }
+
+    function setOptions(selectEl, items, placeholder = '(선택)') {
+      const current = selectEl.value;
+      selectEl.innerHTML = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = placeholder;
+      first.selected = true;
+      selectEl.appendChild(first);
+      items.forEach(({ value, label }) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        selectEl.appendChild(option);
+      });
+      if (items.some((item) => item.value === current)) {
+        selectEl.value = current;
+      }
+    }
+
+    function clearPoints() {
+      pointsLayer.querySelectorAll('.point').forEach((el) => el.remove());
+      pointsLayer.querySelectorAll('.top3-label').forEach((el) => el.remove());
+    }
+
+    function showEmpty(message) {
+      clearPoints();
+      hideTooltip();
+      loadState.textContent = message;
+    }
+
+    function clearTop3Labels() {
+      pointsLayer.querySelectorAll('.top3-label').forEach((el) => el.remove());
+    }
+
+    function hideTooltip() {
+      tooltip.className = 'tooltip';
+      tooltip.style.opacity = '0';
+    }
+
+    function updateAxisLabels() {
+      xAxisLabel.textContent = selectedValue(xAxis) || 'X축(가로축)';
+      yAxisLabel.textContent = selectedValue(yAxis) || 'Y축(세로축)';
+    }
+
+    function syncAxisOptions(changedAxis = null) {
+      const xValue = selectedValue(xAxis);
+      const yValue = selectedValue(yAxis);
+
+      if (changedAxis === 'x' && xValue && xValue === yValue) {
+        yAxis.value = '';
+      } else if (changedAxis === 'y' && yValue && yValue === xValue) {
+        xAxis.value = '';
+      }
+
+      const currentX = selectedValue(xAxis);
+      const currentY = selectedValue(yAxis);
+
+      Array.from(xAxis.options).forEach((option) => {
+        option.disabled = !!option.value && option.value === currentY;
+      });
+      Array.from(yAxis.options).forEach((option) => {
+        option.disabled = !!option.value && option.value === currentX;
+      });
+    }
+
+    function percentile(sortedValues, pct) {
+      if (!sortedValues.length) return null;
+      const index = (sortedValues.length - 1) * pct;
+      const lower = Math.floor(index);
+      const upper = Math.ceil(index);
+      if (lower === upper) return sortedValues[lower];
+      return sortedValues[lower] + (sortedValues[upper] - sortedValues[lower]) * (index - lower);
+    }
+
+    function classifyPoint(point, meanX, meanY, xRange, yRange) {
+      const nearMean = Math.abs(point.x - meanX) <= xRange * 0.15 && Math.abs(point.y - meanY) <= yRange * 0.15;
+      if (nearMean) return 'obs';
+      const rightSide = point.x >= meanX;
+      const upperSide = point.y >= meanY;
+      if (rightSide && upperSide) return 'good';
+      if (!rightSide && !upperSide) return 'low';
+      return 'mid';
+    }
+
+    function renderTop3(metricRows, meanX, meanY, xRange, yRange) {
+      clearTop3Labels();
+      if (!state.top3Enabled || metricRows.length === 0) return;
+
+      const topRows = [...metricRows]
+        .map((row) => ({ ...row, score: (row.x + row.y) / 2 }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      topRows.forEach((row, index) => {
+        const left = 50 + ((row.x - meanX) / xRange) * 38;
+        const top = 50 - ((row.y - meanY) / yRange) * 38;
+        const tag = document.createElement('div');
+        tag.className = 'top3-label';
+        tag.style.left = `${Math.max(5, Math.min(95, left))}%`;
+        tag.style.top = `${Math.max(5, Math.min(95, top))}%`;
+        tag.innerHTML = `<b>${index + 1}</b><span>${row.name}</span>`;
+        pointsLayer.appendChild(tag);
+      });
+    }
+
+    function getRowLabel(row, level) {
+      return clean(row[LEVEL_LABEL[level]])
+        || clean(row['지점명'])
+        || clean(row['지역단명'])
+        || clean(row['사업부명'])
+        || clean(row['FC명'])
+        || 'Unknown';
+    }
+
+    function getRowsByLevel() {
+      const biz = selectedValue(bizSelect);
+      const regionCode = selectedValue(regionSelect);
+      const branchCode = selectedValue(branchSelect);
+
+      if (!biz) {
+        return {
+          level: 'region',
+          rows: [],
+          descriptor: 'FC영업본부',
+        };
+      }
+
+      if (biz === '전체') {
+        return {
+          level: 'region',
+          rows: state.rows.region,
+          descriptor: 'FC영업본부 > 전체',
+        };
+      }
+
+      if (!regionCode) {
+        return {
+          level: 'region',
+          rows: state.rows.region.filter((row) => clean(row['사업부명']) === biz),
+          descriptor: `FC영업본부 > ${biz}`,
+        };
+      }
+
+      if (!branchCode) {
+        return {
+          level: 'branch',
+          rows: state.rows.branch.filter(
+            (row) => clean(row['사업부명']) === biz && clean(row['지역단고유코드']) === regionCode
+          ),
+          descriptor: `FC영업본부 > ${biz} > ${selectedLabel(regionSelect) || regionCode}`,
+        };
+      }
+
+      return {
+        level: 'fc',
+        rows: state.rows.fc.filter((row) => clean(row['지점고유코드']) === branchCode),
+        descriptor: `FC영업본부 > ${biz} > ${selectedLabel(regionSelect) || regionCode} > ${selectedLabel(branchSelect) || branchCode}`,
+      };
+    }
+
+    function fillRegionOptions(biz) {
+      if (!biz || biz === '전체') {
+        setOptions(regionSelect, []);
+        regionSelect.disabled = true;
+        setOptions(branchSelect, []);
+        branchSelect.disabled = true;
+        return;
+      }
+
+      const rows = state.rows.region
+        .filter((row) => clean(row['사업부명']) === biz)
+        .sort((a, b) => clean(a['지역단명']).localeCompare(clean(b['지역단명']), 'ko'));
+      setOptions(
+        regionSelect,
+        rows.map((row) => ({ value: clean(row['지역단고유코드']), label: clean(row['지역단명']) }))
+      );
+      regionSelect.disabled = !biz;
+    }
+
+    function fillBranchOptions(biz, regionCode) {
+      const rows = state.rows.branch
+        .filter((row) => clean(row['사업부명']) === biz && clean(row['지역단고유코드']) === regionCode)
+        .sort((a, b) => clean(a['지점명']).localeCompare(clean(b['지점명']), 'ko'));
+      setOptions(
+        branchSelect,
+        rows.map((row) => ({ value: clean(row['지점고유코드']), label: clean(row['지점명']) }))
+      );
+      branchSelect.disabled = !(biz && regionCode);
+    }
+
+    function syncCascade() {
+      const biz = selectedValue(bizSelect);
+      const regionCode = selectedValue(regionSelect);
+
+      if (!biz || biz === '전체') {
+        setOptions(regionSelect, []);
+        setOptions(branchSelect, []);
+        regionSelect.disabled = true;
+        branchSelect.disabled = true;
+        return;
+      }
+
+      regionSelect.disabled = false;
+      branchSelect.disabled = true;
+
+      fillRegionOptions(biz);
+      if (!regionCode) {
+        setOptions(branchSelect, []);
+        return;
+      }
+
+      fillBranchOptions(biz, regionCode);
+    }
+
+    function validateWorkbookRows(rows, requiredColumns) {
+      return rows.length > 0 && requiredColumns.every((column) => Object.prototype.hasOwnProperty.call(rows[0], column));
+    }
+
+    function renderSelection(selection = state.activeSelection) {
+      if (!state.loaded) {
+        showEmpty('dummy_scatter_data2.xlsx를 불러오는 중입니다.');
+        return;
+      }
+
+      if (!state.executed || !selection) {
+        showEmpty('조건을 선택한 뒤 실행 버튼을 눌러주세요.');
+        return;
+      }
+
+      const xMetric = selectedValue(xAxis);
+      const yMetric = selectedValue(yAxis);
+      if (!xMetric || !yMetric) {
+        showEmpty('데이터를 확인해주세요');
+        return;
+      }
+
+      const metricRows = selection.rows
+        .map((row) => ({
+          name: getRowLabel(row, selection.level),
+          x: toNumber(row[xMetric]),
+          y: toNumber(row[yMetric]),
+        }))
+        .filter((row) => row.x !== null && row.y !== null);
+
+      if (!metricRows.length) {
+        showEmpty('데이터를 확인해주세요');
+        return;
+      }
+
+      clearPoints();
+      hideTooltip();
+
+      const xs = metricRows.map((row) => row.x);
+      const ys = metricRows.map((row) => row.y);
+      const meanX = xs.reduce((acc, cur) => acc + cur, 0) / xs.length;
+      const meanY = ys.reduce((acc, cur) => acc + cur, 0) / ys.length;
+      const xRange = Math.max(...xs.map((value) => Math.abs(value - meanX)), 1e-6);
+      const yRange = Math.max(...ys.map((value) => Math.abs(value - meanY)), 1e-6);
+      const xMetricLabel = selectedLabel(xAxis) || 'X축(가로축)';
+      const yMetricLabel = selectedLabel(yAxis) || 'Y축(세로축)';
+      const rect = plot.getBoundingClientRect();
+      const maxOffset = 38;
+
+      metricRows.forEach((point) => {
+        const cls = classifyPoint(point, meanX, meanY, xRange, yRange);
+        const left = 50 + ((point.x - meanX) / xRange) * maxOffset;
+        const top = 50 - ((point.y - meanY) / yRange) * maxOffset;
+
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `point ${cls}`;
+        el.style.left = `${Math.max(5, Math.min(95, left))}%`;
+        el.style.top = `${Math.max(5, Math.min(95, top))}%`;
+        el.setAttribute('aria-label', `${point.name} ${xMetricLabel} ${point.x}, ${yMetricLabel} ${point.y}`);
+        el.addEventListener('mouseenter', () => {
+          tooltip.className = `tooltip ${cls}`;
+          tooltip.style.opacity = '1';
+          tooltip.innerHTML = `<strong>${point.name}</strong>${xMetricLabel} ${point.x}<br>${yMetricLabel} ${point.y}`;
+          const px = (rect.width * Math.max(5, Math.min(95, left))) / 100;
+          const py = (rect.height * Math.max(5, Math.min(95, top))) / 100;
+          tooltip.style.left = `${Math.min(Math.max(px + 16, 20), rect.width - 220)}px`;
+          tooltip.style.top = `${Math.min(Math.max(py - 12, 18), rect.height - 110)}px`;
+        });
+        el.addEventListener('mouseleave', hideTooltip);
+        pointsLayer.appendChild(el);
+      });
+
+      renderTop3(metricRows, meanX, meanY, xRange, yRange);
+
+      loadState.textContent = `${selection.descriptor} · ${metricRows.length}건 렌더링 완료`;
+    }
+
+    function readSheetRows(workbook, sheetName) {
+      const sheet = workbook.Sheets[sheetName];
+      return sheet ? XLSX.utils.sheet_to_json(sheet, { defval: '' }) : [];
+    }
+
+    function parseWorkbookBuffer(buffer) {
+      try {
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const regionRows = readSheetRows(workbook, SHEETS.region);
+        const branchRows = readSheetRows(workbook, SHEETS.branch);
+        const fcRows = readSheetRows(workbook, SHEETS.fc);
+
+        if (
+          !validateWorkbookRows(regionRows, REQUIRED_COLUMNS.region) ||
+          !validateWorkbookRows(branchRows, REQUIRED_COLUMNS.branch) ||
+          !validateWorkbookRows(fcRows, REQUIRED_COLUMNS.fc)
+        ) {
+          throw new Error('invalid workbook');
+        }
+
+        state.rows.region = regionRows;
+        state.rows.branch = branchRows;
+        state.rows.fc = fcRows;
+        state.loaded = true;
+        state.executed = false;
+        state.activeSelection = null;
+        state.top3Enabled = false;
+
+        hqSelect.disabled = true;
+        setOptions(bizSelect, BUSINESS_OPTIONS);
+        bizSelect.value = '';
+        regionSelect.value = '';
+        branchSelect.value = '';
+        regionSelect.disabled = true;
+        branchSelect.disabled = true;
+
+        syncCascade();
+        syncAxisOptions();
+        updateAxisLabels();
+        loadState.textContent = 'dummy_scatter_data2.xlsx 로딩 완료';
+        pickFileBtn.style.display = 'none';
+        showEmpty('조건을 선택한 뒤 실행 버튼을 눌러주세요.');
+      } catch (error) {
+        state.loaded = false;
+        state.executed = false;
+        state.activeSelection = null;
+        loadState.textContent = '데이터를 확인해주세요';
+        pickFileBtn.style.display = 'inline-flex';
+        showEmpty('데이터를 확인해주세요');
+      }
+    }
+
+    function loadEmbeddedSample() {
+      if (!EMBEDDED_SAMPLE) return false;
+
+      state.rows.region = Array.isArray(EMBEDDED_SAMPLE['지역단']) ? EMBEDDED_SAMPLE['지역단'] : [];
+      state.rows.branch = Array.isArray(EMBEDDED_SAMPLE['지점']) ? EMBEDDED_SAMPLE['지점'] : [];
+        state.rows.fc = Array.isArray(EMBEDDED_SAMPLE['FC']) ? EMBEDDED_SAMPLE['FC'] : [];
+        state.loaded = true;
+        state.executed = false;
+        state.activeSelection = null;
+        state.top3Enabled = false;
+
+      hqSelect.disabled = true;
+      setOptions(bizSelect, BUSINESS_OPTIONS);
+      bizSelect.value = '전체';
+      regionSelect.value = '';
+      branchSelect.value = '';
+      regionSelect.disabled = true;
+      branchSelect.disabled = true;
+
+      xAxis.value = '보장성달성률';
+      yAxis.value = '점당도입';
+
+      syncCascade();
+      syncAxisOptions();
+      updateAxisLabels();
+      state.activeSelection = getRowsByLevel();
+      state.executed = true;
+      loadState.textContent = '샘플 데이터 렌더링 완료';
+      pickFileBtn.style.display = 'none';
+      renderSelection(state.activeSelection);
+      return true;
+    }
+
+    async function loadWorkbook() {
+      if (loadEmbeddedSample()) return;
+
+      try {
+        const response = await fetch('./data/dummy_scatter_data2.xlsx');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        parseWorkbookBuffer(await response.arrayBuffer());
+      } catch (error) {
+        state.loaded = false;
+        loadState.textContent = '자동 로딩에 실패했습니다. 파일을 직접 선택해 주세요.';
+        pickFileBtn.style.display = 'inline-flex';
+        showEmpty('샘플 데이터를 읽지 못했습니다.');
+      }
+    }
+
+    pickFileBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      parseWorkbookBuffer(await file.arrayBuffer());
+    });
+
+    bizSelect.addEventListener('change', () => {
+      regionSelect.value = '';
+      branchSelect.value = '';
+      syncCascade();
+    });
+    regionSelect.addEventListener('change', () => {
+      branchSelect.value = '';
+      syncCascade();
+    });
+    branchSelect.addEventListener('change', updateAxisLabels);
+    xAxis.addEventListener('change', () => {
+      syncAxisOptions('x');
+      updateAxisLabels();
+    });
+    yAxis.addEventListener('change', () => {
+      syncAxisOptions('y');
+      updateAxisLabels();
+    });
+
+    executeBtn.addEventListener('click', () => {
+      if (!state.loaded) {
+        showEmpty('데이터를 확인해주세요');
+        return;
+      }
+      if (!selectedValue(bizSelect)) {
+        loadState.textContent = '조건을 선택한 뒤 실행 버튼을 눌러주세요.';
+        showEmpty('조건을 선택한 뒤 실행 버튼을 눌러주세요.');
+        return;
+      }
+      if (!selectedValue(xAxis) || !selectedValue(yAxis)) {
+        loadState.textContent = '데이터를 확인해주세요';
+        showEmpty('데이터를 확인해주세요');
+        return;
+      }
+      state.activeSelection = getRowsByLevel();
+      state.executed = true;
+      renderSelection(state.activeSelection);
+    });
+
+    top3Btn.addEventListener('click', () => {
+      state.top3Enabled = !state.top3Enabled;
+      top3Btn.classList.toggle('active', state.top3Enabled);
+      top3Btn.setAttribute('aria-pressed', String(state.top3Enabled));
+      if (state.executed && state.activeSelection) {
+        renderSelection(state.activeSelection);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.executed && state.activeSelection) {
+        renderSelection(state.activeSelection);
+      }
+    });
+
+    updateAxisLabels();
+    syncAxisOptions();
+    hqSelect.disabled = true;
+    setOptions(bizSelect, BUSINESS_OPTIONS);
+    loadWorkbook();
+  </script>
+</body>
+</html>

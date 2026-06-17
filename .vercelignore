@@ -1,0 +1,8 @@
+.git
+.openai
+docs/
+tests/
+ml/
+skills/
+test.md
+verify_dummy_scatter_data2.html
